@@ -1,3 +1,4 @@
+import {getConsent} from "./privacy-consent";
 const STORAGE_KEY = "sct_marketing_attribution_v1";
 const PARAMS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"] as const;
 type Attribution = Partial<Record<(typeof PARAMS)[number], string>> & {
@@ -15,7 +16,7 @@ function readStoredAttribution(): Attribution {
 
 /** Capture ad parameters on the first landing page and retain them during this tab's visit. */
 export function captureMarketingAttribution(): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || getConsent() !== "accepted") return;
   const params = new URLSearchParams(window.location.search);
   const incoming: Attribution = {};
   for (const key of PARAMS) {
@@ -33,7 +34,7 @@ export function captureMarketingAttribution(): void {
     ),
     landing_page:
       existing.landing_page ||
-      (window.location.pathname + window.location.search).slice(0, 1000),
+      (window.location.pathname + "?" + new URLSearchParams(Object.entries(incoming)).toString()).slice(0, 1000),
   };
   try {
     window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(next));
@@ -43,7 +44,7 @@ export function captureMarketingAttribution(): void {
 }
 
 export function getMarketingAttributionNote(): string {
-  if (typeof window === "undefined") return "";
+  if (typeof window === "undefined" || getConsent() !== "accepted") return "";
   captureMarketingAttribution();
   const attribution = readStoredAttribution();
   const labels: Array<[keyof Attribution, string]> = [
@@ -63,12 +64,12 @@ export function getMarketingAttributionNote(): string {
 
 /** Emits a standard Lead event only when a Meta Pixel is already installed on the page. */
 export function trackMetaLead(): void {
-  if (typeof window === "undefined") return;
+  if (typeof window === "undefined" || getConsent() !== "accepted") return;
   const pixelWindow = window as Window & {
     fbq?: (command: string, event: string) => void;
   };
   if (typeof pixelWindow.fbq === "function") {
-    pixelWindow.fbq("track", "Lead");
+    try { pixelWindow.fbq("track", "Lead"); } catch { /* Tracking must not interrupt inquiry success. */ }
   }
 }
 

@@ -74,5 +74,8 @@ export function trackMetaLead(): void {
 
 export function withMarketingAttribution(message: string): string {
   const note = getMarketingAttributionNote();
-  return note ? (message ? message + "\n\n" + note : note) : message;
+  if (!note) return message;
+  const separator = message ? "\n\n" : "";
+  const availableMessageLength = Math.max(0, 5000 - separator.length - note.length);
+  return (message ? message.slice(0, availableMessageLength).trimEnd() + separator : "") + note;
 }

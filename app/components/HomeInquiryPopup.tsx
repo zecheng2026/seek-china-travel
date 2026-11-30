@@ -9,13 +9,15 @@ export default function HomeInquiryPopup(){
  const dialog=useRef<HTMLDialogElement>(null);
  const [open,setOpen]=useState(false);
  useEffect(()=>{
-  try{if(shown||localStorage.getItem(key))return;}catch{if(shown)return;}
+  const mobile=window.matchMedia("(max-width: 760px)").matches;
+  if(shown)return;
+  if(!mobile){try{if(localStorage.getItem(key))return;}catch{}}
   const params=new URLSearchParams(window.location.search);
   const source=(params.get("utm_source")||"").trim().toLowerCase();
   const isMeta=Boolean(params.get("fbclid"))||["facebook","fb","instagram","ig","meta"].includes(source);
   const timer=window.setTimeout(()=>{
    if(shown)return;
-   try{if(localStorage.getItem(key))return;localStorage.setItem(key,"1");}catch{}
+   if(!mobile){try{if(localStorage.getItem(key))return;localStorage.setItem(key,"1");}catch{}}
    shown=true;setOpen(true);
   },isMeta?1000:5000);
   return()=>window.clearTimeout(timer);

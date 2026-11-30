@@ -29,5 +29,5 @@ export default function HomeInquiryPopup(){
   return()=>{if(el.open)el.close();document.body.style.overflow=overflow;previous?.focus({preventScroll:true});};
  },[open]);
  if(!open)return null;
- return <dialog ref={dialog} aria-label="Plan Your China Trip" className="homeInquiryDialog" onCancel={e=>{e.preventDefault();setOpen(false)}} onClick={e=>{if(e.target===e.currentTarget){const b=e.currentTarget.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)setOpen(false);}}}><div className="homeInquiryInner"><button type="button" className="homeInquiryClose" aria-label="Close inquiry form" autoFocus onClick={()=>setOpen(false)}>×</button><InquiryForm supabase={supabase}/></div></dialog>;
+ return <dialog ref={dialog} aria-label="Plan Your China Trip" className="homeInquiryDialog" onCancel={e=>{e.preventDefault();setOpen(false)}} onClick={e=>{if(e.target===e.currentTarget){const b=e.currentTarget.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)setOpen(false);}}}><div className="homeInquiryInner"><button type="button" className="homeInquiryClose" aria-label="Close inquiry form" autoFocus onClick={()=>setOpen(false)}>×</button><InquiryForm supabase={supabase} placement="Homepage popup"/></div></dialog>;
 }

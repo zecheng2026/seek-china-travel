@@ -2,6 +2,7 @@
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import ManagedHero from "../components/ManagedHero";
 import { createClient } from "../../utils/supabase/client";
+import {trackMetaLead,withMarketingAttribution} from "../../utils/marketing-attribution";
 
 export default function Quote(){
  const supabase=useMemo(()=>createClient(),[]);
@@ -22,12 +23,12 @@ export default function Quote(){
   const {error}=await supabase.from("inquiries").insert({
    full_name:get("name"),email:get("email")||null,phone:normalizedPhone,whatsapp:normalizedPhone,
    destination:isTourInquiry ? "Tour: "+get("tour_name") : [get("destinations"),get("tour_name")&&"Interested tour: "+get("tour_name")].filter(Boolean).join(" · "),
-   message:[get("message"),"Country: "+get("country"),get("travel_dates")&&"Travel dates: "+get("travel_dates"),get("travelers")&&"Travelers: "+get("travelers")].filter(Boolean).join("\\n\\n"),
+   message:withMarketingAttribution([get("message"),"Country: "+get("country"),get("travel_dates")&&"Travel dates: "+get("travel_dates"),get("travelers")&&"Travelers: "+get("travelers")].filter(Boolean).join("\\n\\n")),
    source:"website",status:"new"
   });
   setSending(false);
   if(error){setResult("error");return;}
-  setResult("success");form.reset();
+  trackMetaLead();setResult("success");form.reset();
  }
  return <main><ManagedHero pageKey="quote" className="quoteHero" defaults={{eyebrow:"TAILOR-MADE CHINA",title:"Plan Your China Trip",subtitle:"Share your ideas with us and start building a China journey around you.",image:"",overlay:52}}/>
  <section className="formWrap"><div className="quoteIntro"><p className="journeysKicker">YOUR JOURNEY STARTS HERE</p><h2>Tell us about your trip</h2><p>Share a few details and our China travel team can prepare a personalized itinerary.</p></div>

@@ -1,8 +1,9 @@
 import {getConsent} from "./privacy-consent";
 const STORAGE_KEY = "sct_marketing_attribution_v1";
-const PARAMS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"] as const;
+const PARAMS = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid", "gclid"] as const;
 type Attribution = Partial<Record<(typeof PARAMS)[number], string>> & {
   landing_page?: string;
+  referrer_host?: string;
 };
 
 function readStoredAttribution(): Attribution {
@@ -23,7 +24,7 @@ export function captureMarketingAttribution(): void {
     const value = params.get(key)?.trim().slice(0, 300);
     if (value) incoming[key] = value;
   }
-  if (!Object.keys(incoming).length) return;
+  try { if(document.referrer) incoming.referrer_host=new URL(document.referrer).hostname; } catch {}
 
   const existing = readStoredAttribution();
   const next: Attribution = {
@@ -54,6 +55,8 @@ export function getMarketingAttributionNote(): string {
     ["utm_content", "Ad content"],
     ["utm_term", "Ad term"],
     ["fbclid", "Facebook click ID"],
+    ["gclid", "Google click ID"],
+    ["referrer_host", "Referrer host"],
     ["landing_page", "Landing page"],
   ];
   const lines = labels

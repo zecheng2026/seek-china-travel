@@ -1,5 +1,6 @@
 import type {Metadata} from "next";
 import HomePageClient from "./HomePageClient";
+import HomeInquiryPopup from "./components/HomeInquiryPopup";
 
 export const metadata:Metadata={
  title:"SEEK CHINA TRAVEL | Private & Tailor-Made China Tours",
@@ -35,5 +36,5 @@ const heroBootstrap = `(function(){
 export default function Page(){
  const url=process.env.NEXT_PUBLIC_SUPABASE_URL||"";
  const key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY||"";
- return <><script dangerouslySetInnerHTML={{__html:`window.__SCT_SUPABASE_URL__=${JSON.stringify(url)};window.__SCT_SUPABASE_KEY__=${JSON.stringify(key)};`+heroBootstrap}}/><HomePageClient/></>;
+ return <><script dangerouslySetInnerHTML={{__html:`window.__SCT_SUPABASE_URL__=${JSON.stringify(url)};window.__SCT_SUPABASE_KEY__=${JSON.stringify(key)};`+heroBootstrap}}/><HomePageClient/><HomeInquiryPopup/></>;
 }

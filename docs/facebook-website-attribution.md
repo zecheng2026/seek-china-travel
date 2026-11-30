@@ -22,6 +22,6 @@ Set `NEXT_PUBLIC_META_PIXEL_ID` in the Cloudflare Pages environment variables an
 
 No Pixel ID is hard-coded in the repository. Consider applicable cookie-consent and privacy requirements for the countries where the site advertises before enabling the Pixel.
 
-## Consent and preview validation
+## Tracking preferences and preview validation
 
-Optional campaign storage and Meta Pixel require explicit acceptance via the cookie banner. Rejecting optional tracking leaves inquiry submission available. Footer Cookie Settings allows withdrawal. The first tracked landing is the page where consent is available; navigating away before accepting can lose original campaign parameters. Test with a fresh browser session: reject and submit (no attribution or Pixel events); accept on a tagged landing and submit (attribution present, Lead if Pixel configured); withdraw and navigate (no further tracking). Preview needs its own environment variable for Pixel testing; avoid mixing test events into production. Review the policy text against actual retention, providers and international processing arrangements before production activation.
+No automatic cookie banner is displayed. Optional attribution and Meta Pixel are enabled by default unless the visitor explicitly rejects optional tracking via footer Cookie Settings. This opt-out design is not a substitute for prior consent where required; review before production deployment. Test fresh browser visits, successful inquiry Lead events, failed submissions, and explicit opt-out (no further tracking). Preview requires its own Pixel configuration. Policies must reflect actual retention and processing arrangements.

@@ -2051,3 +2051,9 @@ main .v1Section .homeDestinationsHead .homeDestinationsMobileSubtitle{margin-lef
 .guideRelatedTourBody>span{margin-top:auto;color:#bd2934;font-size:11px;font-weight:700}
 @media(max-width:600px){.guideRelatedDestinationGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.guideRelatedDestinationCard{min-height:160px}.guideRelatedTourGrid{grid-template-columns:minmax(0,1fr)}.guideRelatedTourCard{flex-direction:row;min-height:120px}.guideRelatedTourVisual{width:39%;height:auto;min-height:120px;flex-shrink:0}.guideRelatedTourBody{padding:12px}.guideRelatedVisual .guideRelatedSection+.guideRelatedSection{margin-top:34px}}
 @media(prefers-reduced-motion:reduce){.guideRelatedDestinationCard img,.guideRelatedTourVisual img,.guideRelatedTourCard{transition:none}}
+
+/* Full inquiry form needs a wider, naturally scrolling tour sidebar. */
+@media(min-width:981px){.journeyDetailLayout{grid-template-columns:minmax(0,1fr) 420px;gap:32px}}
+.journeyDetailLayout .journeySidebar{position:static;min-width:0;max-height:none;overflow:visible}
+.journeyDetailLayout .journeyPlanCard{padding:14px;max-height:none;overflow:visible}
+@media(max-width:980px){.journeyDetailLayout{grid-template-columns:minmax(0,1fr)}.journeyDetailLayout .journeyPlanCard{width:100%;max-width:560px;margin-inline:auto;box-sizing:border-box}}

@@ -16,7 +16,7 @@ function readStoredAttribution(): Attribution {
 
 /** Capture ad parameters on the first landing page and retain them during this tab's visit. */
 export function captureMarketingAttribution(): void {
-  if (typeof window === "undefined" || getConsent() !== "accepted") return;
+  if (typeof window === "undefined" || getConsent() === "rejected") return;
   const params = new URLSearchParams(window.location.search);
   const incoming: Attribution = {};
   for (const key of PARAMS) {
@@ -44,7 +44,7 @@ export function captureMarketingAttribution(): void {
 }
 
 export function getMarketingAttributionNote(): string {
-  if (typeof window === "undefined" || getConsent() !== "accepted") return "";
+  if (typeof window === "undefined" || getConsent() === "rejected") return "";
   captureMarketingAttribution();
   const attribution = readStoredAttribution();
   const labels: Array<[keyof Attribution, string]> = [
@@ -64,7 +64,7 @@ export function getMarketingAttributionNote(): string {
 
 /** Emits a standard Lead event only when a Meta Pixel is already installed on the page. */
 export function trackMetaLead(): void {
-  if (typeof window === "undefined" || getConsent() !== "accepted") return;
+  if (typeof window === "undefined" || getConsent() === "rejected") return;
   const pixelWindow = window as Window & {
     fbq?: (command: string, event: string) => void;
   };
@@ -78,5 +78,5 @@ export function withMarketingAttribution(message: string): string {
   if (!note) return message;
   const separator = message ? "\n\n" : "";
   const availableMessageLength = Math.max(0, 5000 - separator.length - note.length);
-  return (message ? message.slice(0, availableMessageLength).trimEnd() + separator : "") + note;
+  return message.length > availableMessageLength ? message : message + separator + note;
 }

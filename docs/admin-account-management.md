@@ -13,4 +13,4 @@ Approved scope: independent staff accounts, identical existing business permissi
 - Audit existing privileged RPCs and policies for inactive-account bypass before promising immediate revocation; do not silently broaden business permissions.
 - Test on isolated staging: existing owner login, staff login, owner-only operations, disabled staff, public inquiry, public pages and rollback. No production migration or deployment without review.
 
-Draft scope checkpoint only. Implementation and verification pending. Do not merge.
+Implementation committed: admin-accounts Edge Function, owner capability check, independent account manager. Passwords are set by owner (12+ characters), not email recovery. Removal is reversible membership deactivation. Before deployment configure SCT_OWNER_USER_ID as verified existing owner UUID in staging function secrets. Deploy function only to staging, test owner and non-owner direct calls, verify disabled account access across all existing RPCs and storage policies, and confirm production deployment order. No production changes. Do not merge until checks pass.

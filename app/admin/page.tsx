@@ -8,6 +8,7 @@ import { createClient } from "../../utils/supabase/client";
 import ModerationManager from "./ModerationManager";
 import AdminNotifications from "./AdminNotifications";
 import MediaPicker from "./MediaPicker";
+import AdminAccountManager from "./AdminAccountManager";
 
 const sections = [
   ["控制台", "dashboard"],
@@ -48,11 +49,15 @@ function formatValue(value: unknown) {
 export default function AdminPage() {
   const supabase = useMemo(() => createClient(), []);
   const [session, setSession] = useState<Session | null>(null);
+  const [ownerAllowed,setOwnerAllowed]=useState(false);
+  const [accountPanel,setAccountPanel]=useState(false);
+  useEffect(()=>{let cancelled=false;setOwnerAllowed(false);setAccountPanel(false);if(session){supabase.functions.invoke("admin-accounts",{body:{action:"check"}}).then(({data,error})=>{if(!cancelled&&!error&&data?.allowed===true)setOwnerAllowed(true);}).catch(()=>{});}return()=>{cancelled=true;};},[supabase,session?.user.id]);
   const [checking, setChecking] = useState(true);
   const [active, setActive] = useState<(typeof sections)[number][1]>("dashboard");
   const [sectionReset, setSectionReset] = useState(0);
   const navigateSection = (key: (typeof sections)[number][1]) => {
-    if (key === active) {
+    setAccountPanel(false);
+    if (key === active && !accountPanel) {
       if (!window.confirm("返回栏目首页？尚未保存的编辑内容将丢失。")) return;
       setSectionReset(n => n + 1);
       if (key !== "dashboard" && key !== "about_us" && key !== "contact_us" && key !== "reviews") {
@@ -115,13 +120,13 @@ export default function AdminPage() {
   return <main className="adminShell">
     <aside className="adminSidebar">
       <div className="adminBrand"><span>S<span>C</span>T</span><div><b>SEEK CHINA</b><small>管理后台</small></div></div>
-      <nav aria-label="Admin navigation">{sections.map(([label, key]) => <button className={active === key ? "active" : ""} key={key} onClick={() => navigateSection(key)}><span>{navIcon(key as string)}</span>{label}</button>)}</nav>
+      <nav aria-label="Admin navigation">{sections.map(([label, key]) => <button className={!accountPanel && active === key ? "active" : ""} key={key} onClick={() => navigateSection(key)}><span>{navIcon(key as string)}</span>{label}</button>)}{ownerAllowed&&<button className={accountPanel?"active":""} onClick={()=>setAccountPanel(true)}><span>♟</span>管理员管理</button>}</nav>
       <div className="adminAccount"><small>当前登录</small><span title={session.user.email}>{session.user.email}</span><button onClick={() => supabase.auth.signOut()}>退出登录</button></div>
     </aside>
     <section className="adminWorkspace">
-      <header className="adminHeader"><div><p>SEEK CHINA TRAVEL</p><h1>{title}</h1></div><div className="sctAdminHeaderActions"><AdminNotifications userId={session.user.id} onNavigate={navigateSection}/><span className="adminStatus"><i /> 数据库已连接</span></div></header>
+      <header className="adminHeader"><div><p>SEEK CHINA TRAVEL</p><h1>{accountPanel&&ownerAllowed?"管理员管理":title}</h1></div><div className="sctAdminHeaderActions"><AdminNotifications userId={session.user.id} onNavigate={navigateSection}/><span className="adminStatus"><i /> 数据库已连接</span></div></header>
       <Fragment key={`${active}:${sectionReset}`}>
-      {active === "dashboard" ? <控制台 onNavigate={navigateSection} /> : active === "homepage_sections" ? <HeroManager rows={rows} onRefresh={() => loadTable("homepage_sections")} /> : active === "destinations" ? <DestinationManager rows={rows} loading={loading} message={message} onRefresh={() => loadTable("destinations")} /> : active === "tours" ? <TourManager rows={rows} loading={loading} message={message} onRefresh={() => loadTable("tours")} /> : active === "site_settings" ? <SiteChromeManager /> : active === "about_us" ? <AboutManager /> : active === "contact_us" ? <ContactManager /> : active === "reviews" ? <ReviewManager /> : active === "travel_guides" ? <GuideManager rows={rows.filter(r=>r.category!=="China Travel Updates")} loading={loading} message={message} onRefresh={() => loadTable("travel_guides")} /> : active === "travel_news" ? <GuideManager newsMode rows={rows.filter(r=>r.category==="China Travel Updates")} loading={loading} message={message} onRefresh={() => loadTable("travel_guides")} /> : active === "inquiries" ? <InquiryManager rows={rows} loading={loading} message={message} onRefresh={() => loadTable("inquiries")} /> : active === "bookings" ? <BookingManager rows={rows} loading={loading} message={message} onRefresh={() => loadTable("bookings")} /> : <Collection table={active} title={title} rows={rows} loading={loading} message={message} onRefresh={() => loadTable(active)} />}
+      {accountPanel&&ownerAllowed ? <AdminAccountManager supabase={supabase}/> : active === "dashboard" ? <控制台 onNavigate={navigateSection} /> : active === "homepage_sections" ? <HeroManager rows={rows} onRefresh={() => loadTable("homepage_sections")} /> : active === "destinations" ? <DestinationManager rows={rows} loading={loading} message={message} onRefresh={() => loadTable("destinations")} /> : active === "tours" ? <TourManager rows={rows} loading={loading} message={message} onRefresh={() => loadTable("tours")} /> : active === "site_settings" ? <SiteChromeManager /> : active === "about_us" ? <AboutManager /> : active === "contact_us" ? <ContactManager /> : active === "reviews" ? <ReviewManager /> : active === "travel_guides" ? <GuideManager rows={rows.filter(r=>r.category!=="China Travel Updates")} loading={loading} message={message} onRefresh={() => loadTable("travel_guides")} /> : active === "travel_news" ? <GuideManager newsMode rows={rows.filter(r=>r.category==="China Travel Updates")} loading={loading} message={message} onRefresh={() => loadTable("travel_guides")} /> : active === "inquiries" ? <InquiryManager rows={rows} loading={loading} message={message} onRefresh={() => loadTable("inquiries")} /> : active === "bookings" ? <BookingManager rows={rows} loading={loading} message={message} onRefresh={() => loadTable("bookings")} /> : <Collection table={active} title={title} rows={rows} loading={loading} message={message} onRefresh={() => loadTable(active)} />}
       </Fragment>
     </section>
   </main>;

@@ -6,3 +6,6 @@
 :global(.journeyPlanCard) .phone select{width:90px}
 
 .root button:hover:not(:disabled){background:#b51f2b}.root input:focus-visible,.root select:focus-visible,.root textarea:focus-visible,.root button:focus-visible{outline:2px solid #073d72;outline-offset:2px}
+
+/* Give international phone and nationality separate full-width rows on phones. */
+@media(max-width:760px){.two>.phone,.two>input[name=country]{grid-column:1/-1}.phone select{width:84px;flex:0 0 84px}.phone input{flex:1 1 0;min-width:0}:global(.journeyPlanCard) .phone{grid-row:auto}:global(.journeyPlanCard) .phone select{width:84px}}

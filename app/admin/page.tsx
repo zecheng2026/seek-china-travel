@@ -50,6 +50,9 @@ export default function AdminPage() {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [active, setActive] = useState<(typeof sections)[number][1]>("dashboard");
+  useEffect(() => {
+    if (new URLSearchParams(window.location.search).has("inquiry")) setActive("inquiries");
+  }, []);
   const [sectionReset, setSectionReset] = useState(0);
   const navigateSection = (key: (typeof sections)[number][1]) => {
     if (key === active) {
@@ -81,7 +84,7 @@ export default function AdminPage() {
   const loadTable = useCallback(async (table: TableName) => {
     setLoading(true);
     setMessage("");
-    const { data, error } = table==="travel_guides" ? await supabase.from(table).select("*").order("created_at",{ascending:false}).limit(500) : await supabase.from(table).select("*").limit(50);
+    const { data, error } = table==="travel_guides" ? await supabase.from(table).select("*").order("created_at",{ascending:false}).limit(500) : table === "inquiries" ? await supabase.from(table).select("*").order("created_at", { ascending: false }).limit(50) : await supabase.from(table).select("*").limit(50);
     const loadedRows=(data as RecordRow[] | null) ?? [];
     const orderedRows=[...loadedRows].sort((a,b)=>{
       if(table==="travel_guides"){
@@ -121,7 +124,7 @@ export default function AdminPage() {
     <section className="adminWorkspace">
       <header className="adminHeader"><div><p>SEEK CHINA TRAVEL</p><h1>{title}</h1></div><div className="sctAdminHeaderActions"><AdminNotifications userId={session.user.id} onNavigate={navigateSection}/><span className="adminStatus"><i /> 数据库已连接</span></div></header>
       <Fragment key={`${active}:${sectionReset}`}>
-      {active === "dashboard" ? <控制台 onNavigate={navigateSection} /> : active === "homepage_sections" ? <HeroManager rows={rows} onRefresh={() => loadTable("homepage_sections")} /> : active === "destinations" ? <DestinationManager rows={rows} loading={loading} message={message} onRefresh={() => loadTable("destinations")} /> : active === "tours" ? <TourManager rows={rows} loading={loading} message={message} onRefresh={() => loadTable("tours")} /> : active === "site_settings" ? <SiteChromeManager /> : active === "about_us" ? <AboutManager /> : active === "contact_us" ? <ContactManager /> : active === "reviews" ? <ReviewManager /> : active === "travel_guides" ? <GuideManager rows={rows.filter(r=>r.category!=="China Travel Updates")} loading={loading} message={message} onRefresh={() => loadTable("travel_guides")} /> : active === "travel_news" ? <GuideManager newsMode rows={rows.filter(r=>r.category==="China Travel Updates")} loading={loading} message={message} onRefresh={() => loadTable("travel_guides")} /> : active === "inquiries" ? <InquiryManager rows={rows} loading={loading} message={message} onRefresh={() => loadTable("inquiries")} /> : active === "bookings" ? <BookingManager rows={rows} loading={loading} message={message} onRefresh={() => loadTable("bookings")} /> : <Collection table={active} title={title} rows={rows} loading={loading} message={message} onRefresh={() => loadTable(active)} />}
+      {active === "dashboard" ? <控制台 onNavigate={navigateSection} /> : active === "homepage_sections" ? <HeroManager rows={rows} onRefresh={() => loadTable("homepage_sections")} /> : active === "destinations" ? <DestinationManager rows={rows} loading={loading} message={message} onRefresh={() => loadTable("destinations")} /> : active === "tours" ? <TourManager rows={rows} loading={loading} message={message} onRefresh={() => loadTable("tours")} /> : active === "site_settings" ? <SiteChromeManager /> : active === "about_us" ? <AboutManager /> : active === "contact_us" ? <ContactManager /> : active === "reviews" ? <ReviewManager /> : active === "travel_guides" ? <GuideManager rows={rows.filter(r=>r.category!=="China Travel Updates")} loading={loading} message={message} onRefresh={() => loadTable("travel_guides")} /> : active === "travel_news" ? <GuideManager newsMode rows={rows.filter(r=>r.category==="China Travel Updates")} loading={loading} message={message} onRefresh={() => loadTable("travel_guides")} /> : active === "inquiries" ? <InquiryManager accountEmail={session.user.email} rows={rows} loading={loading} message={message} onRefresh={() => loadTable("inquiries")} /> : active === "bookings" ? <BookingManager rows={rows} loading={loading} message={message} onRefresh={() => loadTable("bookings")} /> : <Collection table={active} title={title} rows={rows} loading={loading} message={message} onRefresh={() => loadTable(active)} />}
       </Fragment>
     </section>
   </main>;
@@ -447,7 +450,7 @@ function prettyAdminValue(value:unknown){
  return String(value).replace(/\\n/g,"\n");
 }
 function adminFieldLabel(key:string){
- const labels:Record<string,string>={id:"ID",full_name:"姓名",name:"姓名",email:"邮箱",phone:"电话",whatsapp:"WhatsApp",source:"来源",destination:"咨询行程",tour_name:"线路",tour:"线路",message:"客户需求",notes:"备注",travel_date:"出行日期",start_date:"出发日期",end_date:"结束日期",travelers:"出行人数",guests:"人数",party_size:"人数",status:"状态",amount:"金额",total_amount:"订单金额",created_at:"提交时间",updated_at:"更新时间"};
+ const labels:Record<string,string>={id:"ID",assigned_to:"认领人",full_name:"姓名",name:"姓名",email:"邮箱",phone:"电话",whatsapp:"WhatsApp",source:"来源",destination:"咨询行程",tour_name:"线路",tour:"线路",message:"客户需求",notes:"备注",travel_date:"出行日期",start_date:"出发日期",end_date:"结束日期",travelers:"出行人数",guests:"人数",party_size:"人数",status:"状态",amount:"金额",total_amount:"订单金额",created_at:"提交时间",updated_at:"更新时间"};
  return labels[key]||key.replaceAll("_"," ");
 }
 function inquiryChannel(row:RecordRow){
@@ -470,15 +473,67 @@ function InquiryMessage({value}:{value:unknown}){
  for(const part of parts){if(part.startsWith("Marketing attribution:\n")){attribution.push(part);continue;}const i=part.indexOf(": ");const key=part.slice(0,i);if(i>=0&&!part.includes("\n")&&["Phone format","Email"].includes(key))continue;if(i<0||!labels[key]||part.includes("\n")){rest.push(part);continue;}let v=part.slice(i+2);v=translations[v]||v.replace(/(\d+) adults, (\d+) children, (\d+) babies/,"$1 成人 · $2 儿童 · $3 婴儿");fields.push({label:labels[key],value:v});}
  return <>{fields.length>0&&<div className="inquiryMessageFields">{fields.map((f,i)=><div key={i}><b>{f.label}</b><p style={{margin:"4px 0"}}>{f.value}</p></div>)}</div>}{rest.length>0&&<p style={{whiteSpace:"pre-wrap"}}>{rest.join("\n\n")}</p>}{attribution.length>0&&<details className="inquiryAttribution"><summary>广告追踪信息（点击展开）</summary><p>{attribution.join("\n\n")}</p></details>}</>;
 }
-function InquiryManager({rows,loading,message,onRefresh}:{rows:RecordRow[];loading:boolean;message:string;onRefresh:()=>void}){
+function InquiryManager({accountEmail,rows,loading,message,onRefresh}:{accountEmail?:string;rows:RecordRow[];loading:boolean;message:string;onRefresh:()=>void}){
  const supabase=useMemo(()=>createClient(),[]);const [busy,setBusy]=useState<unknown>(null);const [notice,setNotice]=useState("");const [detail,setDetail]=useState<RecordRow|null>(null);
+ useEffect(() => {
+   const id = new URLSearchParams(window.location.search).get("inquiry");
+   if (!id) return;
+   let cancelled = false;
+   void (async () => {
+     const { data, error } = await supabase.from("inquiries").select("*").eq("id", id).maybeSingle();
+     if (cancelled) return;
+     if (error || !data) setNotice("无法打开这条咨询，请检查链接或后台访问权限。");
+     else setDetail(data);
+   })();
+   return () => { cancelled = true; };
+ }, [supabase]);
+
+ async function claim(row: RecordRow) {
+   if (!row.id || !accountEmail) return;
+   setBusy(row.id);
+   setNotice("");
+   const { data, error } = await supabase.from("inquiries")
+     .update({ assigned_to: accountEmail })
+     .eq("id", row.id)
+     .eq("status", "new")
+     .is("assigned_to", null)
+     .select("*")
+     .maybeSingle();
+
+   if (error) {
+     setNotice("认领失败：" + error.message);
+   } else if (data) {
+     setDetail(data);
+     onRefresh();
+   } else {
+     const { data: latest } = await supabase.from("inquiries").select("*").eq("id", row.id).maybeSingle();
+     setDetail(previous => previous?.id === row.id ? latest : previous);
+     setNotice("这条咨询已被认领或状态已变更。");
+     onRefresh();
+   }
+   setBusy(null);
+ }
+
+ function claimAction(row: RecordRow) {
+   if (row.assigned_to) return <span>已由 {String(row.assigned_to)} 认领</span>;
+   if ((row.status ?? "new") !== "new" || !accountEmail) return null;
+   return <button disabled={busy !== null} onClick={() => void claim(row)}>认领咨询</button>;
+ }
+
  async function setStatus(row:RecordRow,status:string){if(row.id==null)return;setBusy(row.id);setNotice("");const {error}=await supabase.from("inquiries").update({status}).eq("id",row.id);setBusy(null);if(error)setNotice("更新失败："+error.message);else{setDetail(d=>d?.id===row.id?{...d,status}:d);onRefresh();}}
  async function remove(row:RecordRow){if(row.id==null||!confirm("确定删除这条客户咨询吗？删除后无法恢复。"))return;setBusy(row.id);setNotice("");const {error}=await supabase.from("inquiries").delete().eq("id",row.id);setBusy(null);if(error)setNotice("删除失败："+error.message);else{if(detail?.id===row.id)setDetail(null);onRefresh();}}
  const ordered=[...rows].sort((a,b)=>String(b.created_at??"").localeCompare(String(a.created_at??"")));
- if(detail){const status=String(detail.status??"new");return <section className="destinationEditor"><header className="destinationEditorHead"><div><button className="adminBack" onClick={()=>setDetail(null)}>← 返回咨询列表</button><p>客户咨询详情</p><h2>{String(detail.full_name??detail.name??"未填写姓名")}</h2><span>{detail.created_at?new Date(String(detail.created_at)).toLocaleString("zh-CN"):""}</span></div><div className="destinationEditorActions"><select value={status} disabled={busy===detail.id} onChange={e=>setStatus(detail,e.target.value)}><option value="new">新询盘</option><option value="contacted">已联系</option><option value="closed">已完成</option></select><button className="danger" disabled={busy===detail.id} onClick={()=>remove(detail)}>删除咨询</button></div></header>{notice&&<div className="adminEmpty error"><p>{notice}</p></div>}<div className="destinationCard"><div className="destinationCardTitle"><b>完整咨询信息</b><span>显示客户本次提交的全部数据库字段。</span></div><div className="recordDetailGrid">{Object.entries(detail).map(([k,v])=><div key={k} className={/message|notes|destination/i.test(k)?"wide":""}><b>{adminFieldLabel(k)}</b>{k==="message"?<InquiryMessage value={v}/>:<p>{k==="source"?inquiryChannel(detail):prettyAdminValue(v)}</p>}</div>)}</div></div></section>}
+ if(detail){const status=String(detail.status??"new");return <section className="destinationEditor"><header className="destinationEditorHead"><div><button className="adminBack" onClick={()=>{
+   const url = new URL(window.location.href);
+   if (url.searchParams.has("inquiry")) {
+     url.searchParams.delete("inquiry");
+     window.history.replaceState(null, "", url);
+   }
+   setDetail(null);
+ }}>← 返回咨询列表</button><p>客户咨询详情</p><h2>{String(detail.full_name??detail.name??"未填写姓名")}</h2><span>{detail.created_at?new Date(String(detail.created_at)).toLocaleString("zh-CN"):""}</span></div><div className="destinationEditorActions">{claimAction(detail)}<select value={status} disabled={busy===detail.id} onChange={e=>setStatus(detail,e.target.value)}><option value="new">新询盘</option><option value="contacted">已联系</option><option value="closed">已完成</option></select><button className="danger" disabled={busy===detail.id} onClick={()=>remove(detail)}>删除咨询</button></div></header>{notice&&<div className="adminEmpty error"><p>{notice}</p></div>}<div className="destinationCard"><div className="destinationCardTitle"><b>完整咨询信息</b><span>显示客户本次提交的全部数据库字段。</span></div><div className="recordDetailGrid">{Object.entries(detail).map(([k,v])=><div key={k} className={/message|notes|destination/i.test(k)?"wide":""}><b>{adminFieldLabel(k)}</b>{k==="message"?<InquiryMessage value={v}/>:<p>{k==="source"?inquiryChannel(detail):prettyAdminValue(v)}</p>}</div>)}</div></div></section>}
  return <section className="adminPanel inquiryManager"><header><div><h2>客户咨询</h2><p>查看官网旅行询盘、联系方式与需求，并跟进处理状态。</p></div><button onClick={onRefresh}>↻ 刷新</button></header>
  {(message||notice)&&<div className="adminEmpty error"><p>{message||notice}</p></div>}
- {loading?<div className="adminEmpty">正在加载客户咨询…</div>:ordered.length===0?<div className="adminEmpty"><b>暂无客户咨询</b><p>官网提交的新询盘会显示在这里。</p></div>:<div className="inquiryList">{ordered.map((row,index)=>{const status=String(row.status??"new");return <article className="inquiryCard" key={String(row.id??index)}><div className="inquiryTop"><div><span className={"inquiryStatus "+status}>{status==="new"?"新询盘":status==="contacted"?"已联系":status==="closed"?"已完成":status}</span><h3>{String(row.full_name??row.name??"未填写姓名")}</h3><small>{row.created_at?new Date(String(row.created_at)).toLocaleString("zh-CN"):""}</small></div><select aria-label="咨询跟进状态" value={status} disabled={busy===row.id} onChange={e=>setStatus(row,e.target.value)}><option value="new">新询盘</option><option value="contacted">已联系</option><option value="closed">已完成</option></select></div><div className="inquiryContact"><span><b>邮箱</b>{String(row.email??"—")}</span><span><b>电话</b>{String(row.phone??"—")}</span><span><b>WhatsApp</b>{String(row.whatsapp??"—")}</span><span><b>来源</b>{inquiryChannel(row)}</span></div>{Boolean(row.destination)&&<div className="inquiryDestination"><b>咨询行程</b><p>{prettyAdminValue(row.destination)}</p></div>}<div className="inquiryMessage"><b>客户需求</b><InquiryMessage value={row.message}/></div><div className="recordActions"><button onClick={()=>setDetail(row)}>查看详情</button><button className="danger" disabled={busy===row.id} onClick={()=>remove(row)}>删除</button></div></article>})}</div>}
+ {loading?<div className="adminEmpty">正在加载客户咨询…</div>:ordered.length===0?<div className="adminEmpty"><b>暂无客户咨询</b><p>官网提交的新询盘会显示在这里。</p></div>:<div className="inquiryList">{ordered.map((row,index)=>{const status=String(row.status??"new");return <article className="inquiryCard" key={String(row.id??index)}><div className="inquiryTop"><div><span className={"inquiryStatus "+status}>{status==="new"?"新询盘":status==="contacted"?"已联系":status==="closed"?"已完成":status}</span><h3>{String(row.full_name??row.name??"未填写姓名")}</h3><small>{row.created_at?new Date(String(row.created_at)).toLocaleString("zh-CN"):""}</small></div><select aria-label="咨询跟进状态" value={status} disabled={busy===row.id} onChange={e=>setStatus(row,e.target.value)}><option value="new">新询盘</option><option value="contacted">已联系</option><option value="closed">已完成</option></select></div><div className="inquiryContact"><span><b>邮箱</b>{String(row.email??"—")}</span><span><b>电话</b>{String(row.phone??"—")}</span><span><b>WhatsApp</b>{String(row.whatsapp??"—")}</span><span><b>来源</b>{inquiryChannel(row)}</span></div>{Boolean(row.destination)&&<div className="inquiryDestination"><b>咨询行程</b><p>{prettyAdminValue(row.destination)}</p></div>}<div className="inquiryMessage"><b>客户需求</b><InquiryMessage value={row.message}/></div><div className="recordActions">{claimAction(row)}<button onClick={()=>setDetail(row)}>查看详情</button><button className="danger" disabled={busy===row.id} onClick={()=>remove(row)}>删除</button></div></article>})}</div>}
  </section>
 }
 

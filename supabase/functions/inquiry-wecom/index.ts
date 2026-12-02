@@ -1,4 +1,4 @@
-function inquirySummary(record: Record<string, unknown>, url: string) {
+function inquirySummary(record: Record<string, unknown>) {
   const fields = [
     ["姓名", record.full_name],
     ["WhatsApp", record.whatsapp],
@@ -23,15 +23,15 @@ function inquirySummary(record: Record<string, unknown>, url: string) {
   const details = fields.filter(([, value]) => value != null && value !== "")
     .map(([label, value]) => `${label}：${value}`);
 
-  return ["SCT 新官网咨询 · 待认领", `打开咨询：${url}`, ...details, message]
+  return ["SCT 新官网咨询", ...details, message]
     .filter(Boolean).join("\n");
 }
 
-// WeCom limits text content to 2048 bytes. Keep the lookup link on each continuation.
-function messageParts(summary: string, url: string) {
+// WeCom limits text content to 2048 bytes.
+function messageParts(summary: string) {
   const encoder = new TextEncoder();
   const parts: string[] = [];
-  const continuation = `SCT 官网咨询（续）\n${url}\n`;
+  const continuation = `SCT 官网咨询（续）\n`;
   let part = "";
   let bytes = 0;
   for (const character of summary) {
@@ -69,9 +69,6 @@ Deno.serve(async (request) => {
   const webhook = Deno.env.get("WECOM_INQUIRY_WEBHOOK_URL");
   if (!webhook) return new Response("Missing group webhook configuration", { status: 503 });
 
-  const adminUrl = new URL("/admin", Deno.env.get("SCT_ADMIN_ORIGIN") || "https://seekchinatravel.com");
-  adminUrl.searchParams.set("inquiry", record.id);
-
   try {
     const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const projectUrl = Deno.env.get("SUPABASE_URL");
@@ -89,13 +86,13 @@ Deno.serve(async (request) => {
     }
     const recipient: string | null = await recipientResponse.json();
     const messages = recipient
-      ? messageParts(inquirySummary(record, adminUrl.href), adminUrl.href).map((content, index) => ({
+      ? messageParts(inquirySummary(record)).map((content, index) => ({
         msgtype: "text",
         text: { content, mentioned_list: index === 0 ? [recipient] : [] },
       }))
       : [{
         msgtype: "markdown",
-        markdown: { content: `**SCT 新官网咨询 · 待认领**\n>请登录官网后台查看咨询并认领。\n[打开咨询](${adminUrl.href})` },
+        markdown: { content: `**SCT 新官网咨询**\n>请到官网后台的「客户咨询」查看详情。` },
       }];
 
     for (const message of messages) {

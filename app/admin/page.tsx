@@ -3,6 +3,7 @@ import { optimizePhotoUpload } from "../../utils/optimizePhotoUpload";
 import {compressReviewPhoto} from "../../utils/compressReviewPhoto";
 
 import { Fragment, FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import WeComRoster from "./WeComRoster";
 import type { Session } from "@supabase/supabase-js";
 import { createClient } from "../../utils/supabase/client";
 import ModerationManager from "./ModerationManager";
@@ -475,6 +476,7 @@ function InquiryMessage({value}:{value:unknown}){
 }
 function InquiryManager({accountEmail,rows,loading,message,onRefresh}:{accountEmail?:string;rows:RecordRow[];loading:boolean;message:string;onRefresh:()=>void}){
  const supabase=useMemo(()=>createClient(),[]);const [busy,setBusy]=useState<unknown>(null);const [notice,setNotice]=useState("");const [detail,setDetail]=useState<RecordRow|null>(null);
+ const [showRoster, setShowRoster] = useState(false);
  useEffect(() => {
    const id = new URLSearchParams(window.location.search).get("inquiry");
    if (!id) return;
@@ -523,6 +525,7 @@ function InquiryManager({accountEmail,rows,loading,message,onRefresh}:{accountEm
  async function setStatus(row:RecordRow,status:string){if(row.id==null)return;setBusy(row.id);setNotice("");const {error}=await supabase.from("inquiries").update({status}).eq("id",row.id);setBusy(null);if(error)setNotice("更新失败："+error.message);else{setDetail(d=>d?.id===row.id?{...d,status}:d);onRefresh();}}
  async function remove(row:RecordRow){if(row.id==null||!confirm("确定删除这条客户咨询吗？删除后无法恢复。"))return;setBusy(row.id);setNotice("");const {error}=await supabase.from("inquiries").delete().eq("id",row.id);setBusy(null);if(error)setNotice("删除失败："+error.message);else{if(detail?.id===row.id)setDetail(null);onRefresh();}}
  const ordered=[...rows].sort((a,b)=>String(b.created_at??"").localeCompare(String(a.created_at??"")));
+ if(showRoster) return <WeComRoster onClose={() => setShowRoster(false)} />;
  if(detail){const status=String(detail.status??"new");return <section className="destinationEditor"><header className="destinationEditorHead"><div><button className="adminBack" onClick={()=>{
    const url = new URL(window.location.href);
    if (url.searchParams.has("inquiry")) {
@@ -531,7 +534,7 @@ function InquiryManager({accountEmail,rows,loading,message,onRefresh}:{accountEm
    }
    setDetail(null);
  }}>← 返回咨询列表</button><p>客户咨询详情</p><h2>{String(detail.full_name??detail.name??"未填写姓名")}</h2><span>{detail.created_at?new Date(String(detail.created_at)).toLocaleString("zh-CN"):""}</span></div><div className="destinationEditorActions">{claimAction(detail)}<select value={status} disabled={busy===detail.id} onChange={e=>setStatus(detail,e.target.value)}><option value="new">新询盘</option><option value="contacted">已联系</option><option value="closed">已完成</option></select><button className="danger" disabled={busy===detail.id} onClick={()=>remove(detail)}>删除咨询</button></div></header>{notice&&<div className="adminEmpty error"><p>{notice}</p></div>}<div className="destinationCard"><div className="destinationCardTitle"><b>完整咨询信息</b><span>显示客户本次提交的全部数据库字段。</span></div><div className="recordDetailGrid">{Object.entries(detail).map(([k,v])=><div key={k} className={/message|notes|destination/i.test(k)?"wide":""}><b>{adminFieldLabel(k)}</b>{k==="message"?<InquiryMessage value={v}/>:<p>{k==="source"?inquiryChannel(detail):prettyAdminValue(v)}</p>}</div>)}</div></div></section>}
- return <section className="adminPanel inquiryManager"><header><div><h2>客户咨询</h2><p>查看官网旅行询盘、联系方式与需求，并跟进处理状态。</p></div><button onClick={onRefresh}>↻ 刷新</button></header>
+ return <section className="adminPanel inquiryManager"><header><div><h2>客户咨询</h2><p>查看官网旅行询盘、联系方式与需求，并跟进处理状态。</p></div><div className="recordActions"><button onClick={() => setShowRoster(true)}>企业微信分单设置</button><button onClick={onRefresh}>↻ 刷新</button></div></header>
  {(message||notice)&&<div className="adminEmpty error"><p>{message||notice}</p></div>}
  {loading?<div className="adminEmpty">正在加载客户咨询…</div>:ordered.length===0?<div className="adminEmpty"><b>暂无客户咨询</b><p>官网提交的新询盘会显示在这里。</p></div>:<div className="inquiryList">{ordered.map((row,index)=>{const status=String(row.status??"new");return <article className="inquiryCard" key={String(row.id??index)}><div className="inquiryTop"><div><span className={"inquiryStatus "+status}>{status==="new"?"新询盘":status==="contacted"?"已联系":status==="closed"?"已完成":status}</span><h3>{String(row.full_name??row.name??"未填写姓名")}</h3><small>{row.created_at?new Date(String(row.created_at)).toLocaleString("zh-CN"):""}</small></div><select aria-label="咨询跟进状态" value={status} disabled={busy===row.id} onChange={e=>setStatus(row,e.target.value)}><option value="new">新询盘</option><option value="contacted">已联系</option><option value="closed">已完成</option></select></div><div className="inquiryContact"><span><b>邮箱</b>{String(row.email??"—")}</span><span><b>电话</b>{String(row.phone??"—")}</span><span><b>WhatsApp</b>{String(row.whatsapp??"—")}</span><span><b>来源</b>{inquiryChannel(row)}</span></div>{Boolean(row.destination)&&<div className="inquiryDestination"><b>咨询行程</b><p>{prettyAdminValue(row.destination)}</p></div>}<div className="inquiryMessage"><b>客户需求</b><InquiryMessage value={row.message}/></div><div className="recordActions">{claimAction(row)}<button onClick={()=>setDetail(row)}>查看详情</button><button className="danger" disabled={busy===row.id} onClick={()=>remove(row)}>删除</button></div></article>})}</div>}
  </section>

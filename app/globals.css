@@ -2062,3 +2062,10 @@ main .v1Section .homeDestinationsHead .homeDestinationsMobileSubtitle{margin-lef
 
 /* Mobile homepage inquiry: retain visible page context and scroll the form internally. */
 @media(max-width:760px){.homeInquiryDialog{width:min(420px,calc(100% - 48px));max-height:72vh;max-height:72dvh;border-radius:14px;box-shadow:0 16px 48px #102b4840}.homeInquiryDialog::backdrop{background:rgba(12,31,49,.24)}.homeInquiryInner{padding:8px 6px 6px}.homeInquiryClose{position:sticky;top:6px;right:auto;margin:0 6px -32px auto;z-index:2}.homeInquiryInner>div{padding-top:32px}}
+
+/* Keep inquiry cards within the workspace even with unbroken attribution URLs. */
+.inquiryManager,.inquiryManager .inquiryList,.inquiryManager .inquiryCard,.inquiryMessage,.inquiryMessageFields,.inquiryMessageFields>div,.inquiryAttribution{min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.inquiryManager .inquiryList{grid-template-columns:minmax(0,1fr)}
+.inquiryManager .inquiryTop>div{min-width:0;overflow-wrap:anywhere}.inquiryManager .inquiryTop select{flex-shrink:0;max-width:100%}.inquiryManager .recordActions{flex-wrap:wrap}
+.inquiryMessageFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px;margin-top:10px}
+.inquiryAttribution{margin-top:12px;border-top:1px solid #dbe4e9;padding-top:10px}.inquiryAttribution summary{cursor:pointer;color:#073d72;font-size:12px;font-weight:700}.inquiryAttribution p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}.recordDetailGrid .inquiryAttribution,.recordDetailGrid .inquiryMessageFields{min-width:0;overflow-wrap:anywhere}

@@ -5,7 +5,7 @@ import ReviewAvatar from "./ReviewAvatar";
 import {submitReviewWithPhotos,reviewPhotoUrls} from "../../utils/reviewPhotos";
 import SctReplyAvatar from "./SctReplyAvatar";
 import {createClient} from "../../utils/supabase/client";
-type Review={avatar_url?:string|null;images?:string[];id:string;name:string;rating:number;body:string;admin_reply:string|null;created_at:string};
+type Review={avatar_url?:string|null;images?:string[];id:string;name:string;rating:number|null;body:string;admin_reply:string|null;created_at:string};
 export default function DetailReviews({type,slug}:{type:"tour"|"destination";slug:string}){
  const supabase=useMemo(()=>createClient(),[]);
  const [reviews,setReviews]=useState<Review[]>([]);
@@ -18,7 +18,7 @@ export default function DetailReviews({type,slug}:{type:"tour"|"destination";slu
  return <section className="journeySection" style={{maxWidth:1100,margin:"40px auto",padding:"24px 20px",borderTop:"1px solid #e2e8f0"}}>
  <p className="journeysKicker">TRAVELER EXPERIENCES</p><h2>Traveler Reviews</h2>
  {error?<p>{error}</p>:reviews.length===0?<p>Be the first to share your experience.</p>:<div className="sctDetailReviewList">{reviews.map(r=>{const isExpanded=!!expanded[r.id];const long=r.body.length>240||r.body.split("\n").length>4;return <article key={r.id} className="sctDetailReviewCard">
- <div className="sctDetailReviewHead"><ReviewAvatar name={r.name} url={r.avatar_url}/><div className="sctDetailReviewAuthor"><strong>{r.name}</strong><span>{type==="tour"?"Verified tour review":"Destination experience"}</span></div><span className="sctDetailReviewStars" aria-label={r.rating+" out of 5 stars"}>{"★".repeat(r.rating)}{"☆".repeat(5-r.rating)}</span></div>
+ <div className="sctDetailReviewHead"><ReviewAvatar name={r.name} url={r.avatar_url}/><div className="sctDetailReviewAuthor"><strong>{r.name}</strong><span>{type==="tour"?"Verified tour review":"Destination experience"}</span></div>{r.rating!==null&&r.rating>=1&&r.rating<=5&&<span className="sctDetailReviewStars" aria-label={r.rating+" out of 5 stars"}>{"★".repeat(r.rating)}{"☆".repeat(5-r.rating)}</span>}</div>
  <div className={"sctDetailReviewBody"+(!isExpanded&&long?" isCollapsed":"")}><p>{r.body}</p></div>
  {long&&<button type="button" className="sctDetailReviewToggle" aria-expanded={isExpanded} onClick={()=>setExpanded(v=>({...v,[r.id]:!v[r.id]}))}>{isExpanded?"Show less ↑":"Read full review →"}</button>}
  {Array.isArray(r.images)&&r.images.length>0&&<div className="sctReviewsImages">{reviewPhotoUrls(r.images,process.env.NEXT_PUBLIC_SUPABASE_URL||"").map((src,i)=><a key={i} href={src} target="_blank" rel="noopener noreferrer"><img src={src} alt={"Traveler photo "+(i+1)} loading="lazy" style={{width:110,height:90,objectFit:"cover",borderRadius:8}}/></a>)}</div>}{r.admin_reply&&<div className="sctDetailReviewReply"><div className="sctDetailReviewReplyHead"><SctReplyAvatar/><strong>Response from SCT</strong></div><p>{r.admin_reply}</p></div>}

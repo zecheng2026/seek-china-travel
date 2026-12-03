@@ -2079,3 +2079,13 @@ main .v1Section .homeDestinationsHead .homeDestinationsMobileSubtitle{margin-lef
 .sctReviewsPagination button{background:#123e65;color:#fff;border-color:#123e65;font-weight:600}
 @media(max-width:900px){.sctReviewsGrid{column-count:2}}
 @media(max-width:600px){.sctReviewsGrid{column-count:1}}
+
+/* Numbered review pagination */
+#review-list{scroll-margin-top:110px}
+.sctReviewsPagination.sctReviewsNumbered{flex-direction:row;flex-wrap:wrap;gap:4px;background:#12314e;border-radius:12px;padding:16px 12px}
+.sctReviewsNumbered button{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 8px;border-radius:10px;border:1px solid #496176;background:#24445e;color:#fff;font-size:14px;font-weight:600}
+.sctReviewsNumbered button[aria-current="page"]{background:#ff7033;border-color:#ff7033;color:#fff}
+.sctReviewsNumbered button:disabled{opacity:.35}
+.sctReviewsNumbered button:first-child,.sctReviewsNumbered button:last-child{font-size:24px}
+.sctReviewsNumbered button:focus-visible{outline:2px solid white;outline-offset:2px}
+@media(max-width:600px){.sctReviewsNumbered button{min-width:32px;height:34px;padding:0 5px}.sctReviewsPagination.sctReviewsNumbered{padding:12px 6px;gap:3px}}

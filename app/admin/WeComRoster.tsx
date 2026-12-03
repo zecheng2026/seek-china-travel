@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createClient } from "../../utils/supabase/client";
 
-type Member = { userId: string; name: string; enabled: boolean };
+type Member = { userId: string; name: string; enabled: boolean; shiftStart?: string; shiftEnd?: string };
 
 export default function WeComRoster({ onClose }: { onClose: () => void }) {
   const supabase = useMemo(() => createClient(), []);
@@ -49,6 +49,14 @@ export default function WeComRoster({ onClose }: { onClose: () => void }) {
       setNotice("请填写每位成员的姓名及有效且唯一的企业微信账号。");
       return;
     }
+    const timeFormat = /^(?:[01][0-9]|2[0-3]):[0-5][0-9]$/;
+    if (updated.some(({ shiftStart, shiftEnd }) => {
+      if (!shiftStart && !shiftEnd) return false;
+      return !timeFormat.test(shiftStart ?? "") || !timeFormat.test(shiftEnd ?? "") || shiftStart === shiftEnd;
+    })) {
+      setNotice("请同时填写上班和下班时间，且两者不能相同。全天接单请留空。");
+      return;
+    }
     setSaving(true);
     const { data, error } = await supabase.from("wecom_inquiry_settings")
       .update({ members: updated }).eq("id", true).eq("members", JSON.stringify(savedMembers))
@@ -66,7 +74,7 @@ export default function WeComRoster({ onClose }: { onClose: () => void }) {
   return (
     <section className="adminPanel">
       <header>
-        <div><h2>企业微信分单设置</h2><p>机器人按名单从上到下轮流 @ 已启用的成员。请只添加群内接单人员。</p></div>
+        <div><h2>企业微信分单设置</h2><p>机器人按名单从上到下轮流 @ 已启用的成员。时间按北京时间，每天重复。两项留空表示全天接单，下班早于上班表示跨午夜。</p></div>
         <button type="button" onClick={onClose}>返回客户咨询</button>
       </header>
       {!members && !notice && <p role="status">正在读取名单…</p>}
@@ -81,6 +89,8 @@ export default function WeComRoster({ onClose }: { onClose: () => void }) {
                 <span>第 {index + 1} 位</span>
                 <label>姓名 <input required maxLength={80} value={member.name} onChange={event => edit(index, { name: event.target.value })} /></label>
                 <label>企业微信账号（UserID） <input required maxLength={64} value={member.userId} onChange={event => edit(index, { userId: event.target.value })} /></label>
+                <label>上班 <input type="time" value={member.shiftStart ?? ""} onChange={event => edit(index, { shiftStart: event.target.value })} /></label>
+                <label>下班 <input type="time" value={member.shiftEnd ?? ""} onChange={event => edit(index, { shiftEnd: event.target.value })} /></label>
                 <label><input type="checkbox" checked={member.enabled} onChange={event => edit(index, { enabled: event.target.checked })} /> 参与轮转</label>
                 <button type="button" disabled={index === 0} onClick={() => move(index, -1)}>上移</button>
                 <button type="button" disabled={index === members.length - 1} onClick={() => move(index, 1)}>下移</button>

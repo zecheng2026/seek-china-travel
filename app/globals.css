@@ -2069,3 +2069,13 @@ main .v1Section .homeDestinationsHead .homeDestinationsMobileSubtitle{margin-lef
 .inquiryManager .inquiryTop>div{min-width:0;overflow-wrap:anywhere}.inquiryManager .inquiryTop select{flex-shrink:0;max-width:100%}.inquiryManager .recordActions{flex-wrap:wrap}
 .inquiryMessageFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:12px;margin-top:10px}
 .inquiryAttribution{margin-top:12px;border-top:1px solid #dbe4e9;padding-top:10px}.inquiryAttribution summary{cursor:pointer;color:#073d72;font-size:12px;font-weight:700}.inquiryAttribution p{white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}.recordDetailGrid .inquiryAttribution,.recordDetailGrid .inquiryMessageFields{min-width:0;overflow-wrap:anywhere}
+
+/* Reviews: responsive masonry and compact cards */
+.sctReviewsGrid{display:block;column-count:3;column-gap:20px}
+.sctReviewsGrid .sctReviewsCard{display:inline-flex;vertical-align:top;width:100%;height:auto;break-inside:avoid;margin:0 0 20px;box-sizing:border-box}
+.sctReviewsGrid .sctReviewsCard footer{margin-top:18px}
+.sctReviewsTravelDate{display:block;color:#667789;font-size:12px;margin-top:8px}
+.sctReviewsPagination{flex-direction:column;gap:12px;color:#667789;font-size:13px}
+.sctReviewsPagination button{background:#123e65;color:#fff;border-color:#123e65;font-weight:600}
+@media(max-width:900px){.sctReviewsGrid{column-count:2}}
+@media(max-width:600px){.sctReviewsGrid{column-count:1}}

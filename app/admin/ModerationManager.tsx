@@ -3,7 +3,7 @@ import {useCallback,useEffect,useMemo,useState} from "react";
 import {createClient} from "../../utils/supabase/client";
 import {compressReviewPhoto} from "../../utils/compressReviewPhoto";
 import {reviewPhotoUrls} from "../../utils/reviewPhotos";
-type Review={images?:string[];avatar_url?:string|null;id:string;context_type:string;context_slug:string;name:string;email:string;rating:number;body:string;status:string;admin_reply:string|null;created_at:string;featured_home:boolean;featured_reviews:boolean};
+type Review={images?:string[];avatar_url?:string|null;id:string;context_type:string;context_slug:string;name:string;email:string|null;rating:number|null;country?:string|null;travel_date?:string|null;body:string;status:string;admin_reply:string|null;created_at:string;featured_home:boolean;featured_reviews:boolean};
 export default function ModerationManager(){
  const supabase=useMemo(()=>createClient(),[]);
  const [rows,setRows]=useState<Review[]>([]);const [message,setMessage]=useState("");const [loading,setLoading]=useState(true);
@@ -21,10 +21,10 @@ export default function ModerationManager(){
  <div style={{display:"flex",gap:10,flexWrap:"wrap",marginBottom:20}}>{[["all","全部"],["pending","待审核"],["approved","已公开"],["hidden","已隐藏"]].map(([k,v])=><button type="button" key={k} onClick={()=>setFilter(k)} aria-pressed={filter===k} style={{padding:"8px 14px",borderRadius:8,border:"1px solid #ccd7e2",background:filter===k?"#dbeafe":"white"}}>{v} ({k==="all"?rows.length:rows.filter(r=>r.status===k).length})</button>)}</div>
  {message&&<p role="alert" className="tourSuccess">{message}</p>}
  {loading?<p>正在加载评论…</p>:visible.length===0?<p>当前分类暂无评论。</p>:visible.map(r=><article className="destinationCard" key={r.id} style={{marginBottom:18,padding:20}}>
- <div className="destinationCardTitle"><b>{r.name} · {"★".repeat(r.rating)} · {r.status==="pending"?"待审核":r.status==="approved"?"已公开":"已隐藏"}</b><span>{new Date(r.created_at).toLocaleString("zh-CN")}</span></div>
+ <div className="destinationCardTitle"><b>{r.name} · {r.rating===null?"未评分":"★".repeat(r.rating)} · {r.status==="pending"?"待审核":r.status==="approved"?"已公开":"已隐藏"}</b><span>{new Date(r.created_at).toLocaleString("zh-CN")}</span></div>
  <div style={{display:"flex",alignItems:"center",gap:12,margin:"12px 0"}}><span style={{width:52,height:52,borderRadius:"50%",background:"#e8f0fa",display:"grid",placeItems:"center",overflow:"hidden"}}>{r.avatar_url?<img src={r.avatar_url} alt={r.name} style={{width:"100%",height:"100%",objectFit:"cover"}}/>:r.name.slice(0,1).toUpperCase()}</span><label>客人头像（需取得本人授权）<input type="file" accept="image/jpeg,image/png,image/webp" disabled={!!busy} onChange={e=>{const f=e.target.files?.[0];if(f)void uploadAvatar(r.id,f);e.currentTarget.value="";}}/></label>{r.avatar_url&&<button disabled={!!busy} onClick={()=>void clearAvatar(r.id)}>移除头像</button>}</div>
  <div style={{margin:"12px 0"}}><label>旅行照片（最多 6 张，自动压缩）<input type="file" accept="image/jpeg,image/png,image/webp" multiple disabled={!!busy} onChange={e=>{void uploadPhotos(r,e.target.files);e.currentTarget.value="";}}/></label><div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{reviewPhotoUrls(r.images,process.env.NEXT_PUBLIC_SUPABASE_URL||"").map((src,i)=><div key={src}><a href={src} target="_blank" rel="noopener noreferrer"><img src={src} alt={"Review photo "+(i+1)} style={{width:110,height:80,objectFit:"cover",borderRadius:8}}/></a><button type="button" disabled={!!busy} onClick={()=>void removePhoto(r,(r.images||[])[i])}>移除</button></div>)}</div></div>
- <p><b>来源：</b>{r.context_type==="tour"?"线路":r.context_type==="destination"?"目的地":"全站评论"} · {r.context_slug}</p><p><b>邮箱（不公开）：</b>{r.email}</p>
+ <p><b>来源：</b>{r.context_type==="tour"?"线路":r.context_type==="destination"?"目的地":"全站评论"} · {r.context_slug}</p><p><b>邮箱（不公开）：</b>{r.email||"未提供"}</p>{r.country&&<p><b>国家：</b>{r.country}</p>}{r.travel_date&&<p><b>旅行日期：</b>{r.travel_date}</p>}
  <p style={{whiteSpace:"pre-wrap"}}>{r.body}</p>
  <label style={{display:"grid",gap:6}}><span>官方回复（公开显示）</span><textarea rows={3} maxLength={2000} value={drafts[r.id]??r.admin_reply??""} onChange={e=>setDrafts(s=>({...s,[r.id]:e.target.value}))}/></label>
  <div style={{display:"flex",flexWrap:"wrap",gap:10,marginTop:14}}>

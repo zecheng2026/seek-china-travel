@@ -92,7 +92,7 @@ Deno.serve(async (request) => {
       }))
       : [{
         msgtype: "markdown",
-        markdown: { content: `**SCT 新官网咨询**\n>请到官网后台的「客户咨询」查看详情。` },
+        markdown: { content: `**SCT 新官网咨询**\n>当前无人值班，请到官网后台的「客户咨询」查看详情。` },
       }];
 
     for (const message of messages) {

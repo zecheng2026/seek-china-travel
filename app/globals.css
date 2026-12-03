@@ -2082,10 +2082,11 @@ main .v1Section .homeDestinationsHead .homeDestinationsMobileSubtitle{margin-lef
 
 /* Numbered review pagination */
 #review-list{scroll-margin-top:110px}
-.sctReviewsPagination.sctReviewsNumbered{flex-direction:row;flex-wrap:wrap;gap:4px;background:#12314e;border-radius:12px;padding:16px 12px}
-.sctReviewsNumbered button{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 8px;border-radius:10px;border:1px solid #496176;background:#24445e;color:#fff;font-size:14px;font-weight:600}
-.sctReviewsNumbered button[aria-current="page"]{background:#ff7033;border-color:#ff7033;color:#fff}
-.sctReviewsNumbered button:disabled{opacity:.35}
+.sctReviewsPagination.sctReviewsNumbered{flex-direction:row;flex-wrap:wrap;gap:6px;background:transparent;border-radius:0;padding:8px 0;margin:30px 0 36px}
+.sctReviewsNumbered button{display:inline-flex;align-items:center;justify-content:center;min-width:38px;height:38px;padding:0 8px;border-radius:8px;border:1px solid #dce4eb;background:#fff;color:#103d64;font-size:14px;font-weight:600;transition:background .15s,border-color .15s,color .15s}
+.sctReviewsNumbered button:not(:disabled):hover{background:#edf4fa;border-color:#a8bfd1}
+.sctReviewsNumbered button[aria-current="page"],.sctReviewsNumbered button[aria-current="page"]:hover{background:#103d64;border-color:#103d64;color:#fff}
+.sctReviewsNumbered button:disabled{opacity:.4;cursor:not-allowed}
 .sctReviewsNumbered button:first-child,.sctReviewsNumbered button:last-child{font-size:24px}
-.sctReviewsNumbered button:focus-visible{outline:2px solid white;outline-offset:2px}
-@media(max-width:600px){.sctReviewsNumbered button{min-width:32px;height:34px;padding:0 5px}.sctReviewsPagination.sctReviewsNumbered{padding:12px 6px;gap:3px}}
+.sctReviewsNumbered button:focus-visible{outline:2px solid #103d64;outline-offset:2px}
+@media(max-width:600px){.sctReviewsNumbered button{min-width:30px;height:34px;padding:0 5px}.sctReviewsPagination.sctReviewsNumbered{padding:8px 0;gap:4px}}

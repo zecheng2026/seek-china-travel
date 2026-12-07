@@ -4,11 +4,11 @@ import HomeInquiryPopup from "./components/HomeInquiryPopup";
 
 export const metadata:Metadata={
  title:"SEEK CHINA TRAVEL | Private & Tailor-Made China Tours",
- description:"Plan a private, tailor-made China journey with local experts. Explore destinations, flexible itineraries and practical travel advice with SEEK CHINA TRAVEL.",
+ description:"Discover China with SEEK CHINA TRAVEL, a local travel agency offering private tours, tailor-made itineraries, expert guides and authentic experiences.",
  alternates:{canonical:"/"},
  openGraph:{
   title:"SEEK CHINA TRAVEL | Private & Tailor-Made China Tours",
-  description:"Private and tailor-made China journeys designed around your pace, interests and travel style.",
+  description:"Discover China with SEEK CHINA TRAVEL, a local travel agency offering private tours, tailor-made itineraries, expert guides and authentic experiences.",
   url:"/",
   type:"website",
   siteName:"SEEK CHINA TRAVEL"

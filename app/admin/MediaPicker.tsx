@@ -21,6 +21,7 @@ const PURPOSES:[string,string[]][]=[
  ["首页与横幅",["hero","banner","homepage","home/","slider"]],
  ["线路图片",["tours/","tour/","tour-","tour_","day-","itinerary"]],
  ["目的地图片",["destinations/","destination/","destination-"]],
+ ["旅游新闻",["travel-news/"]],
  ["攻略与正文",["content/","travel-guide","guides/","guide-","article"]]
 ];
 // Prefer the actual Storage folder used by the upload flow. Never guess from an image's appearance.
@@ -31,6 +32,7 @@ function inferPurpose(path:string):string {
  if(folder==="heroes"||folder==="hero"||folder==="home")return "首页与横幅";
  if(folder==="tours"||folder==="tour")return "线路图片";
  if(folder==="destinations"||folder==="destination")return "目的地图片";
+ if(folder==="travel-news")return "旅游新闻";
  if(folder==="travel-guides"||folder==="travel-guide"||folder==="content"||folder==="guides")return "攻略与正文";
  return "未分类";
 }
@@ -43,6 +45,7 @@ export default function MediaPicker({onSelect,label="从素材库选择"}:{onSel
  useEffect(()=>{if(!open)return;const previous=document.body.style.overflow;document.body.style.overflow="hidden";const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape"){setOpen(false);setFullscreen(false);}};window.addEventListener("keydown",onKey);return ()=>{document.body.style.overflow=previous;window.removeEventListener("keydown",onKey)};},[open]);
  const [loading,setLoading]=useState(false);
  const [items,setItems]=useState<MediaItem[]>([]);
+ const [newsPaths,setNewsPaths]=useState<Set<string>>(new Set());
  const [tags,setTags]=useState<Record<string,MediaTag>>({});
  const [editingPath,setEditingPath]=useState<string|null>(null);
  const [selectedPaths,setSelectedPaths]=useState<string[]>([]);
@@ -60,7 +63,7 @@ export default function MediaPicker({onSelect,label="从素材库选择"}:{onSel
  const [notice,setNotice]=useState("");
  const [page,setPage]=useState(0);
  async function load(){
-  setLoading(true);setError("");setNotice("");setTagReady(false);
+  setLoading(true);setError("");setNotice("");setTagReady(false);setNewsPaths(new Set());
   const found:MediaItem[]=[];
   const queue:[string,number][]=[["",0]];
   let truncated=false;
@@ -84,6 +87,21 @@ export default function MediaPicker({onSelect,label="从素材库选择"}:{onSel
     }
    }
    setItems(found);
+   // Match saved news image references to existing objects, without moving files.
+   const referenced=new Set<string>();
+   const normalizeUrl=(value:string)=>{try{const u=new URL(value);return u.origin+decodeURIComponent(u.pathname);}catch{return "";}};
+   const byUrl=new Map(found.map(item=>[normalizeUrl(item.url),item.path]));
+   for(let offset=0;;offset+=100){
+    const {data:news,error:newsError}=await supabase.from("travel_guides").select("*").eq("category","China Travel Updates").order("id").range(offset,offset+99);
+    if(newsError){setNotice("历史新闻图片识别暂不可用："+newsError.message);break;}
+    for(const row of news??[]){
+     const add=(url:string)=>{const path=byUrl.get(normalizeUrl(url));if(path)referenced.add(path);};
+     for(const key of ["hero_image_url","image_url","cover_image_url"])if(typeof row[key]==="string")add(row[key]);
+     for(const key of ["content","description"]){if(typeof row[key]!=="string")continue;const doc=new DOMParser().parseFromString(row[key],"text/html");doc.querySelectorAll("img[src]").forEach(img=>add(img.getAttribute("src")??""));}
+    }
+    if((news??[]).length<100)break;
+   }
+   setNewsPaths(referenced);
    const {data:tagRows,error:tagError}=await supabase.from("media_library_tags").select("object_path,destination,purpose").eq("bucket",BUCKET).limit(5000);
    if(tagError){setError("共享分类暂不可用："+tagError.message+"。请先执行 PR #207 的数据库迁移。");setTags({});}
    else {setTags(Object.fromEntries((tagRows??[]).map(t=>[t.object_path,{destination:t.destination??"",purpose:t.purpose??""}])));setTagReady(true);}
@@ -118,7 +136,7 @@ export default function MediaPicker({onSelect,label="从素材库选择"}:{onSel
    const rows=selectedPaths.map(path=>({
     bucket:BUCKET,object_path:path,
     destination:editDestination==="__keep__"?(tags[path]?.destination??""):editDestination,
-    purpose:editPurpose==="__keep__"?(tags[path]?.purpose??inferPurpose(path)):editPurpose,
+    purpose:editPurpose==="__keep__"?(tags[path]?.purpose??automaticPurpose(path)):editPurpose,
     updated_at:now,updated_by:userData.user!.id
    }));
    const {error:saveError}=await supabase.from("media_library_tags").upsert(rows,{onConflict:"bucket,object_path"});
@@ -151,11 +169,12 @@ export default function MediaPicker({onSelect,label="从素材库选择"}:{onSel
   finally{setDeletingPath(null);}
  }
  function openTag(item:MediaItem){
-  setEditingPath(item.path);setEditDestination(tags[item.path]?.destination??"");setEditPurpose(tags[item.path]?.purpose||inferPurpose(item.path));
+  setEditingPath(item.path);setEditDestination(tags[item.path]?.destination??"");setEditPurpose(tags[item.path]?.purpose||automaticPurpose(item.path));
  }
  function openPicker(){setSelectedPaths([]);setBulkEditing(false);setFullscreen(false);setOpen(true);setPage(0);setQuery("");setEditingPath(null);setDestination("全部目的地");setPurpose("全部用途");void load();}
  const getDestination=(x:MediaItem)=>tags[x.path]?.destination||"未分类";
- const getPurpose=(x:MediaItem)=>tags[x.path]?.purpose||inferPurpose(x.path);
+ const automaticPurpose=(path:string)=>newsPaths.has(path)?"旅游新闻":inferPurpose(path);
+ const getPurpose=(x:MediaItem)=>tags[x.path]?.purpose||automaticPurpose(x.path);
  const filtered=items.filter(x=>x.path.toLowerCase().includes(query.trim().toLowerCase())&&(destination==="全部目的地"||getDestination(x)===destination)&&(purpose==="全部用途"||getPurpose(x)===purpose));
  const shown=filtered.slice(page*36,(page+1)*36);
  const allShownSelected=shown.length>0&&shown.every(item=>selectedPaths.includes(item.path));
@@ -179,7 +198,7 @@ export default function MediaPicker({onSelect,label="从素材库选择"}:{onSel
      </label>
      <button type="button" onClick={()=>{setQuery("");setDestination("全部目的地");setPurpose("全部用途");setPage(0)}}>重置筛选</button>
     </div>
-    <p style={{fontSize:12,color:"#64748b"}}>目的地由管理员手动设置；图片用途优先按上传文件夹自动分类，也可以手动调整。修改后的分类由所有管理员共享，原图 URL 不变。</p>
+    <p style={{fontSize:12,color:"#64748b"}}>目的地由管理员手动设置；图片用途按新闻引用及上传文件夹自动分类，手动分类优先。修改后的分类由所有管理员共享，原图 URL 不变。</p>
     {loading&&<p>正在读取已上传图片，请稍候…</p>}
     {error&&<p role="alert" style={{color:"#b91c1c"}}>{error}</p>}
     {notice&&<p>{notice}</p>}

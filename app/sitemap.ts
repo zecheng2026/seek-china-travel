@@ -1,3 +1,4 @@
+import {catalog,collectionUrl} from "./tour-destinations/catalog";
 export const dynamic = "force-static";
 import type {MetadataRoute} from "next";
 import {createBuildClient,siteUrl} from "../utils/supabase/build";
@@ -20,5 +21,6 @@ export default async function sitemap():Promise<MetadataRoute.Sitemap>{
    ...(x.updated_at&&!Number.isNaN(Date.parse(x.updated_at))?{lastModified:new Date(x.updated_at)}:{}),
    changeFrequency:"weekly" as const,priority
   }));
- return [...base,...rows(d.data,"/destinations/",.8),...rows(t.data,"/tours/",.9),...rows(g.data,"/travel-guide/",.7)];
+ const groups=(await catalog()).map(({slug})=>({url:collectionUrl(slug),priority:.8}));
+ return [...base,...groups,...rows(d.data,"/destinations/",.8),...rows(t.data,"/tours/",.9),...rows(g.data,"/travel-guide/",.7)];
 }

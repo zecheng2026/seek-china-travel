@@ -3,6 +3,7 @@ import Link from "next/link";
 import {useEffect,useMemo,useState} from "react";
 import {createClient} from "../../../utils/supabase/client";
 import QuickInquiry from "../../components/QuickInquiry";
+import NewsContactCard from "../../components/NewsContactCard";
 
 type Row=Record<string,unknown>;
 const value=(v:unknown)=>String(v??"").trim();
@@ -81,6 +82,6 @@ export default function GuideDetail({slug:slugProp,initialGuide,initialDestinati
      })}</div>:<p><Link href="/tours">Explore all private China tours →</Link></p>}
     </section>
    </nav>
-  </article><aside className="journeySidebar">{isNews?<div className="newsContactCard"><div className="newsContactVisual"><img src="https://images.unsplash.com/photo-1508804185872-d7badad00f7d?auto=format&fit=crop&w=700&q=80" alt="Historic Beijing landmark" loading="lazy"/><div><h3>Get in Touch</h3><p>We’re here to help you plan your perfect trip to China.</p></div></div><a className="newsContactMethod newsContactWhatsapp" href="https://wa.me/8618807449678" target="_blank" rel="noreferrer"><span className="newsContactIcon" aria-hidden="true">☎</span><span><strong>Chat on WhatsApp</strong><small>Quick response within 24 hours</small><b>+86 18807449678</b></span><span className="newsContactArrow" aria-hidden="true">→</span></a><a className="newsContactMethod newsContactEmail" href="mailto:feiwu2879@gmail.com"><span className="newsContactIcon" aria-hidden="true">✉</span><span><strong>Send us an email</strong><small>We’ll reply within 24 hours</small><b>feiwu2879@gmail.com</b></span><span className="newsContactArrow" aria-hidden="true">→</span></a><ul className="newsContactBenefits"><li>Private, tailor-made journeys</li><li>China-based travel specialists</li><li>No unnecessary shopping stops</li><li>Clear pricing, no hidden fees</li><li>We usually reply within 24 hours.</li></ul><Link href="/quote" className="newsContactQuote">Plan Your China Trip <span aria-hidden="true">→</span></Link></div>:<div className="journeyPlanCard"><QuickInquiry contextType="Travel Guide" contextTitle={title} supabase={supabase}/></div>}</aside></section>
+  </article><aside className="journeySidebar">{isNews?<NewsContactCard />:<div className="journeyPlanCard"><QuickInquiry contextType="Travel Guide" contextTitle={title} supabase={supabase}/></div>}</aside></section>
  </main>;
 }
